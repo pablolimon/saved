@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 INBOX, DONE, MASTER = ROOT / 'inbox', ROOT / 'inbox' / 'processed', ROOT / 'data' / 'saved.csv'
 COLS = ['Year', 'Month', 'Day', 'Date posted', 'Creator', 'Creator name', 'Caption', 'Link', 'Type',
         'Length (sec)', 'Views', 'Likes', 'Save order (1 = most recent save)']
-OUT = ['Rank', 'Added'] + COLS
+OUT = ['Rank', 'Added', 'Category'] + COLS
 ORDER = 'Save order (1 = most recent save)'
 
 
@@ -59,11 +59,11 @@ def main():
             k = key(d['Link'])
             if k in by:
                 old = by[k]
-                for c in COLS:
+                for c in COLS + ['Category']:
                     if c != ORDER and (d.get(c) or '').strip():
                         old[c] = d[c]
             else:
-                rec = {c: d.get(c, '') for c in COLS}
+                rec = {c: d.get(c, '') for c in COLS + ['Category']}
                 rec['Added'] = today
                 by[k] = rec
                 fresh.append(rec)

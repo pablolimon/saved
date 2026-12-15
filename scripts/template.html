@@ -21,12 +21,14 @@ input[type=search]{background:#1b1b1d;border:1px solid #2a2a2d;border-radius:10p
 .seg{display:flex;background:#1b1b1d;border:1px solid #2a2a2d;border-radius:10px;padding:3px}
 .seg button{background:none;border:0;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--mute);font-size:14px}
 .seg button.on{background:var(--ink);color:#111}
-#years{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none;padding:2px 0}
-#years::-webkit-scrollbar{display:none}
-#years button{flex:none;background:#1b1b1d;border:1px solid #2a2a2d;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;color:var(--ink);min-height:36px}
-#years button small{color:var(--mute);margin-left:6px;font-size:12px}
+#years,#cats{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none;padding:2px 0}
+#years::-webkit-scrollbar,#cats::-webkit-scrollbar{display:none}
+#years button,#cats button{flex:none;background:#1b1b1d;border:1px solid #2a2a2d;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;color:var(--ink);min-height:36px}
+#years button small,#cats button small{color:var(--mute);margin-left:6px;font-size:12px}
 #years button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #years button.on small{color:#ffe1d8}
+#cats button.on{background:var(--ink);border-color:var(--ink);color:#111}
+#cats button.on small{color:#555}
 input:focus-visible,button:focus-visible,.cell:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 main{max-width:1800px;margin:auto;padding:14px 16px 80px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--col),1fr));gap:8px}
@@ -92,6 +94,7 @@ main{max-width:1800px;margin:auto;padding:14px 16px 80px}
     <button data-c="130">S</button><button class="on" data-c="180">M</button><button data-c="250">L</button>
   </div>
   <nav id="years" aria-label="Year posted"></nav>
+  <nav id="cats" aria-label="Category"></nav>
 </div></header>
 <main><div id="grid"></div><div id="empty">Nothing matches.</div><p id="upd">Updated __UPDATED__</p></main>
 
@@ -125,12 +128,12 @@ const ICON={Reel:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
 const url=d=>`https://www.instagram.com/${d[1]}/${d[0]}/`;
 const embed=(d,cap)=>`https://www.instagram.com/p/${d[0]}/embed/${cap?'captioned/':''}`;
 
-let list=[],type='',sort='save',q='',year='',fresh=false;
+let list=[],type='',sort='save',q='',year='',fresh=false,cat='';
 const grid=$('#grid');
 
 function apply(){
   const t=q.toLowerCase();
-  list=D.filter(d=>(!type||d[6]===type)&&(!fresh||d[11])&&(!year||d[5].startsWith(year))&&(!t||(d[2]+' '+d[3]+' '+d[4]).toLowerCase().includes(t)));
+  list=D.filter(d=>(!type||d[6]===type)&&(!fresh||d[11])&&(!cat||d[12]===cat)&&(!year||d[5].startsWith(year))&&(!t||(d[2]+' '+d[3]+' '+d[4]).toLowerCase().includes(t)));
   if(sort==='old')list.reverse();
   if(sort==='likes')list.sort((a,b)=>b[9]-a[9]);
   render();
@@ -186,7 +189,7 @@ function show(i){
   if(EMBED)$('#mf').src=embed(d,1);else{$('.frame').style.cssText=`--h:${hue(d[2])};background:linear-gradient(160deg,hsl(var(--h) 45% 26%),hsl(calc(var(--h) + 40) 40% 12%));display:flex;align-items:center;justify-content:center;min-height:50vh`;$('.frame').innerHTML=`<a href="${esc(url(d))}" target="_blank" rel="noopener" style="color:#fff;font-size:20px;font-weight:600;text-decoration:none;padding:24px;text-align:center">${ICON[d[6]]?'▶ ':''}Watch on Instagram ↗</a>`}
   $('#mn').textContent=d[3]||d[2];
   $('#mh').textContent='@'+d[2]+' · posted '+d[5]+' · '+d[6];
-  $('#ms').innerHTML=[d[9]&&'♥ '+fmt(d[9])+' likes',d[8]&&'▶ '+fmt(d[8])+' views',d[7]&&d[7]+' sec',d[11]&&'New this week','#'+(i+1)+' in this view'].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
+  $('#ms').innerHTML=[d[9]&&'♥ '+fmt(d[9])+' likes',d[8]&&'▶ '+fmt(d[8])+' views',d[7]&&d[7]+' sec',d[12],d[11]&&'New this week','#'+(i+1)+' in this view'].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
   $('#mc').textContent=d[4];
   $('#mo').href=url(d);$('#ml').value=url(d);$('#mcopy').textContent='Copy';
   $('#modal').classList.add('open');document.body.style.overflow='hidden';
@@ -219,10 +222,16 @@ function years(){
   $('#years').innerHTML=(nw?`<button data-y="new">New this week<small>${nw.toLocaleString()}</small></button>`:'')+`<button class="on" data-y="">All years<small>${D.length.toLocaleString()}</small></button>`+
     Object.keys(n).sort().reverse().map(y=>`<button data-y="${esc(y)}">${esc(y)}<small>${n[y].toLocaleString()}</small></button>`).join('');
 }
+function cats(){
+  const n={};for(const d of D)n[d[12]]=(n[d[12]]||0)+1;
+  const ks=Object.keys(n).filter(k=>k!=='Other').sort((a,b)=>n[b]-n[a]);if(n.Other)ks.push('Other');
+  $('#cats').innerHTML=`<button class="on" data-c="">All categories</button>`+ks.map(k=>`<button data-c="${esc(k)}">${esc(k)}<small>${n[k].toLocaleString()}</small></button>`).join('');
+}
+seg('#cats',b=>{cat=b.dataset.c;apply();scrollTo({top:0})});
 seg('#years',b=>{fresh=b.dataset.y==='new';year=fresh?'':b.dataset.y;apply();scrollTo({top:0})});
 let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value.trim();apply()},200)});
 
-years();apply();
+years();cats();apply();
 }
 </script>
 </body>

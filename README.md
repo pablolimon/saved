@@ -28,6 +28,17 @@ You can check progress in the **Actions** tab (green tick = done).
 3. Open **Actions → Update saved posts → Run workflow** once.
    The site appears at `https://<your-username>.github.io/<repo-name>/`.
 
+## Categories
+
+Every post gets a category, shown as a row of buttons on the site.
+
+- **Automatic:** `scripts/categories.json` lists words for each category. The robot looks for them in the caption,
+  the creator's username and name, and picks the best match. Posts it can't place take their creator's usual category,
+  otherwise **Other**. Edit that file on GitHub to add words, rename categories or add new ones.
+- **By hand:** open `data/saved.csv`, type a category in the **Category** column for any post, and commit.
+  What you type always wins over the automatic guess.
+- **Weekly prompt:** Claude picks a category for each new save by looking at the post.
+
 ## Run it on your computer instead
 
 ```bash

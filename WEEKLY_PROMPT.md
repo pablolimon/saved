@@ -13,13 +13,13 @@ Open https://raw.githubusercontent.com/pablolimon/saved/main/data/saved.csv and 
 Open Instagram in a new tab, go to my profile, then **Saved → All posts** (https://www.instagram.com/<my-username>/saved/all-posts/). The grid shows my most recent save first. Going from the top, collect the link of each post. **Stop as soon as you reach 3 posts in a row that are already in the CSV** — everything before that is new. Scroll slowly, like a person would. Don't like, comment, unsave or follow anything. If there are no new saves, tell me and stop.
 
 **3. Get the details of each new post**
-Open each new post (max 60 per run, oldest ones last) and note: creator username, creator display name, caption (first 400 characters, on one line), date posted (YYYY-MM-DD), type (`Reel`, `Carousel with video`, or `Video` — use `Reel` for reels, `Carousel with video` for posts with several slides, `Video` for single videos/images), length in seconds if shown, views if shown, likes if shown. Leave a field empty if you can't see it. Wait a few seconds between posts.
+Open each new post (max 60 per run, oldest ones last) and note: creator username, creator display name, caption (first 400 characters, on one line), date posted (YYYY-MM-DD), type (`Reel`, `Carousel with video`, or `Video` — use `Reel` for reels, `Carousel with video` for posts with several slides, `Video` for single videos/images), length in seconds if shown, views if shown, likes if shown, and a **category** — pick the one that fits best from: `3D & Motion`, `Art & Design`, `Film & Ads`, `Fashion & Beauty`, `Sports & Fitness`, `Tech & AI`, `Music`, `Food`, `Travel & Places`, `Girls`, `Other` (look at the post itself, not only the caption). Leave a field empty if you can't see it. Wait a few seconds between posts.
 
 **4. Make the CSV**
 Build a CSV with exactly this header row:
 
 ```
-Year,Month,Day,Date posted,Creator,Creator name,Caption,Link,Type,Length (sec),Views,Likes,Save order (1 = most recent save)
+Year,Month,Day,Date posted,Creator,Creator name,Caption,Link,Type,Length (sec),Views,Likes,Save order (1 = most recent save),Category
 ```
 
 - One row per new post, most recent save first.
