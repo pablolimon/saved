@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saved</title>
+<meta name="claude:search" content="A dark grid of every saved Instagram post, in save order. Search by creator or caption, filter by reels, carousels or videos, and click a tile to see its details and open it on Instagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c0d;--card:#18181a;--ink:#f3f1ec;--mute:#8d8b86;--acc:#ff5a36;--col:180px;--s:.55}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:rgba(12,12,13,.86);backdrop-filter:blur(14px);border-bottom:1px solid #222}
+.bar{max-width:1800px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:28px;line-height:1;margin:0 12px 0 0;font-weight:700;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+#count{color:var(--mute);font-size:14px;margin-right:auto}
+input[type=search]{background:#1b1b1d;border:1px solid #2a2a2d;border-radius:10px;padding:9px 12px;font-size:16px;width:240px}
+.seg{display:flex;background:#1b1b1d;border:1px solid #2a2a2d;border-radius:10px;padding:3px}
+.seg button{background:none;border:0;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--mute);font-size:14px}
+.seg button.on{background:var(--ink);color:#111}
+#years{display:flex;gap:6px;overflow-x:auto;width:100%;scrollbar-width:none;padding:2px 0}
+#years::-webkit-scrollbar{display:none}
+#years button{flex:none;background:#1b1b1d;border:1px solid #2a2a2d;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px;color:var(--ink);min-height:36px}
+#years button small{color:var(--mute);margin-left:6px;font-size:12px}
+#years button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#years button.on small{color:#ffe1d8}
+input:focus-visible,button:focus-visible,.cell:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:1800px;margin:auto;padding:14px 16px 80px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--col),1fr));gap:8px}
+.cell{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--card);cursor:pointer;
+  transition:transform .35s cubic-bezier(.2,.9,.3,1.3),box-shadow .35s;isolation:isolate}
+.cell:hover{transform:scale(1.045);z-index:5;box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 2px var(--acc);animation:thump .45s}
+@keyframes thump{0%{transform:scale(1)}35%{transform:scale(1.075)}65%{transform:scale(1.03)}100%{transform:scale(1.045)}}
+.ph{position:absolute;inset:0;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(160deg,hsl(var(--h) 45% 26%),hsl(calc(var(--h) + 40) 40% 12%))}
+.ph b{font-size:13px}.ph p{margin:4px 0 0;font-size:12px;color:#d9d6cf;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.zoom{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.cell:hover .zoom{transform:scale(1.12)}
+.zoom iframe{position:absolute;left:-1px;top:calc(-55px * var(--s));width:328px;height:760px;border:0;
+  transform:scale(var(--s));transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .5s}
+.zoom iframe.ok{opacity:1}
+.tag{position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);border-radius:7px;padding:3px 6px;display:flex;gap:4px;align-items:center;font-size:11px}
+.tag svg{width:13px;height:13px;fill:#fff}
+.who{position:absolute;inset:auto 0 0 0;z-index:2;padding:22px 10px 8px;font-size:12px;font-weight:600;
+  background:linear-gradient(transparent,rgba(0,0,0,.8));opacity:0;transform:translateY(6px);transition:.25s}
+.cell:hover .who{opacity:1;transform:none}
+.cell:not([data-on="1"]) .who{display:none}
+.who small{display:block;font-weight:400;color:#cfcac2}
+#upd{color:var(--mute);font-size:13px;text-align:center;margin-top:32px}
+#empty{color:var(--mute);text-align:center;padding:60px 0;display:none}
+/* modal */
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,5,6,.82);backdrop-filter:blur(10px)}
+#modal.open{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.box{display:flex;gap:0;max-height:calc(100vh - 32px);max-width:960px;width:100%;background:#141416;border-radius:18px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.7);animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.frame{flex:0 0 min(500px,100%);background:#fff;overflow:auto}
+.frame iframe{display:block;width:100%;height:calc(100vh - 32px);max-height:900px;border:0}
+.info{flex:1;padding:22px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.info h2{margin:0;font-size:22px;line-height:1.15}
+.info .h{color:var(--mute);font-size:14px}
+.info .cap{white-space:pre-wrap;font-size:14px;color:#d8d5ce}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stats span{background:#1f1f22;border-radius:8px;padding:5px 10px;font-size:13px}
+.link{display:flex;gap:6px}
+.link input{flex:1;background:#1f1f22;border:1px solid #2e2e33;border-radius:10px;padding:10px 12px;font-size:16px;color:var(--ink);cursor:text}
+.link button{background:var(--ink);color:#111;border:0;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;min-height:44px;min-width:84px}
+.open{margin-top:auto;display:inline-flex;justify-content:center;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:12px}
+.nav{display:flex;gap:8px}.nav button{flex:1;background:#1f1f22;border:0;border-radius:10px;padding:10px;cursor:pointer;min-height:44px}
+.nav button:hover{background:#2a2a2e}
+#x{position:fixed;top:14px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#222;cursor:pointer;font-size:22px}
+@media(max-width:760px){.box{flex-direction:column}.frame{flex:1 1 auto}.frame iframe{height:62vh}.info{flex:none;max-height:34vh}input[type=search]{width:100%}h1{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>Saved<span>.</span></h1>
+  <div id="count"></div>
+  <input type="search" id="q" placeholder="Search creator or caption" aria-label="Search">
+  <div class="seg" id="types">
+    <button class="on" data-t="">All</button><button data-t="Reel">Reels</button><button data-t="Carousel with video">Carousels</button><button data-t="Video">Videos</button>
+  </div>
+  <div class="seg" id="sort">
+    <button class="on" data-s="save">Recently saved</button><button data-s="old">Oldest saved</button><button data-s="likes">Most liked</button>
+  </div>
+  <div class="seg" id="size" aria-label="Thumbnail size">
+    <button data-c="130">S</button><button class="on" data-c="180">M</button><button data-c="250">L</button>
+  </div>
+  <nav id="years" aria-label="Year posted"></nav>
+</div></header>
+<main><div id="grid"></div><div id="empty">Nothing matches.</div><p id="upd">Updated __UPDATED__</p></main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-label="Post">
+  <button id="x" aria-label="Close">×</button>
+  <div class="box">
+    <div class="frame"><iframe id="mf" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>
+    <div class="info">
+      <div><h2 id="mn"></h2><div class="h" id="mh"></div></div>
+      <div class="stats" id="ms"></div>
+      <div class="link"><input id="ml" readonly aria-label="Post link"><button id="mcopy">Copy</button></div>
+      <div class="cap" id="mc"></div>
+      <div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+      <a class="open" id="mo" target="_blank" rel="noopener">Open on Instagram ↗</a>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const D=/*DATA*/[];
+const EMBED=true;
+// [code, path, creator, name, caption, date, type, len, views, likes, order]
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e3?(n/1e3).toFixed(1).replace('.0','')+'K':String(n);
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+const ICON={Reel:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+ 'Carousel with video':'<svg viewBox="0 0 24 24"><path d="M7 3h12a2 2 0 0 1 2 2v12h-2V5H7zM3 7h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/></svg>',
+ Video:'<svg viewBox="0 0 24 24"><path d="M3 6h12a2 2 0 0 1 2 2v2l4-3v10l-4-3v2a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>'};
+const url=d=>`https://www.instagram.com/${d[1]}/${d[0]}/`;
+const embed=(d,cap)=>`https://www.instagram.com/p/${d[0]}/embed/${cap?'captioned/':''}`;
+
+let list=[],type='',sort='save',q='',year='',fresh=false;
+const grid=$('#grid');
+
+function apply(){
+  const t=q.toLowerCase();
+  list=D.filter(d=>(!type||d[6]===type)&&(!fresh||d[11])&&(!year||d[5].startsWith(year))&&(!t||(d[2]+' '+d[3]+' '+d[4]).toLowerCase().includes(t)));
+  if(sort==='old')list.reverse();
+  if(sort==='likes')list.sort((a,b)=>b[9]-a[9]);
+  render();
+}
+function render(){
+  for(const f of grid.querySelectorAll('iframe'))f.src='about:blank';
+  queue.length=0;active=0;
+  grid.innerHTML=list.map((d,i)=>`<div class="cell" tabindex="0" data-i="${i}" style="--h:${hue(d[2])}">
+    <div class="ph"><b>@${esc(d[2])}</b><p>${esc(d[4].slice(0,140))}</p></div>
+    <div class="zoom"></div>
+    <div class="tag">${ICON[d[6]]||''}${d[7]?d[7]+'s':''}</div>
+    <div class="who">@${esc(d[2])}<small>${esc(d[5])}${d[9]?' · ♥ '+fmt(d[9]):''}</small></div></div>`).join('');
+  $('#count').textContent=list.length.toLocaleString()+' of '+D.length.toLocaleString()+' saved';
+  $('#empty').style.display=list.length?'none':'block';
+  for(const c of grid.children){near.observe(c);far.observe(c)}
+}
+
+// lazy thumbnails: real Instagram embeds, loaded near the viewport, unloaded far away
+const MAX=6,queue=[];let active=0;
+function pump(){
+  while(active<MAX&&queue.length){
+    const c=queue.shift();
+    if(!c.isConnected||c.dataset.on!=='q')continue;
+    const d=list[+c.dataset.i];
+    const f=document.createElement('iframe');
+    f.loading='eager';f.tabIndex=-1;f.setAttribute('scrolling','no');f.title='';
+    active++;c.dataset.on='1';
+    const done=()=>{if(f.dataset.d)return;f.dataset.d=1;active--;setTimeout(()=>f.classList.add('ok'),350);pump()};
+    f.onload=done;setTimeout(done,8000);
+    f.src=embed(d);
+    c.querySelector('.zoom').appendChild(f);
+  }
+}
+const near=new IntersectionObserver(es=>{
+  for(const e of es)if(e.isIntersecting&&!e.target.dataset.on){e.target.dataset.on='q';queue.push(e.target)}
+  if(EMBED)pump();
+},{rootMargin:'500px 0px'});
+const far=new IntersectionObserver(es=>{
+  for(const e of es)if(!e.isIntersecting&&e.target.dataset.on){
+    const f=e.target.querySelector('iframe');if(f){f.src='about:blank';f.remove()}
+    delete e.target.dataset.on;
+  }
+},{rootMargin:'2500px 0px'});
+
+// scale the 328px-wide embed to the cell width
+const sizer=new ResizeObserver(()=>{const c=grid.firstElementChild;if(c)document.documentElement.style.setProperty('--s',(c.clientWidth/326).toFixed(4))});
+sizer.observe(grid);
+
+// modal
+let cur=-1;
+function show(i){
+  if(i<0||i>=list.length)return;cur=i;const d=list[i];
+  if(EMBED)$('#mf').src=embed(d,1);else{$('.frame').style.cssText=`--h:${hue(d[2])};background:linear-gradient(160deg,hsl(var(--h) 45% 26%),hsl(calc(var(--h) + 40) 40% 12%));display:flex;align-items:center;justify-content:center;min-height:50vh`;$('.frame').innerHTML=`<a href="${esc(url(d))}" target="_blank" rel="noopener" style="color:#fff;font-size:20px;font-weight:600;text-decoration:none;padding:24px;text-align:center">${ICON[d[6]]?'▶ ':''}Watch on Instagram ↗</a>`}
+  $('#mn').textContent=d[3]||d[2];
+  $('#mh').textContent='@'+d[2]+' · posted '+d[5]+' · '+d[6];
+  $('#ms').innerHTML=[d[9]&&'♥ '+fmt(d[9])+' likes',d[8]&&'▶ '+fmt(d[8])+' views',d[7]&&d[7]+' sec',d[11]&&'New this week','#'+(i+1)+' in this view'].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
+  $('#mc').textContent=d[4];
+  $('#mo').href=url(d);$('#ml').value=url(d);$('#mcopy').textContent='Copy';
+  $('#modal').classList.add('open');document.body.style.overflow='hidden';
+  const c=grid.children[i];if(c)c.scrollIntoView({block:'nearest'});
+}
+function close(){$('#modal').classList.remove('open');$('#mf').src='about:blank';document.body.style.overflow='';const c=grid.children[cur];if(c)c.focus({preventScroll:true})}
+grid.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)show(+c.dataset.i)});
+grid.addEventListener('keydown',e=>{const c=e.target.closest('.cell');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(+c.dataset.i)}});
+$('#x').onclick=close;
+const ml=$('#ml');
+ml.addEventListener('focus',()=>ml.select());ml.addEventListener('click',()=>ml.select());ml.addEventListener('dblclick',()=>ml.select());
+$('#mcopy').onclick=async()=>{const b=$('#mcopy');
+  try{await navigator.clipboard.writeText(ml.value);b.textContent='Copied ✓'}
+  catch(e){ml.focus();ml.select();try{b.textContent=document.execCommand('copy')?'Copied ✓':'Press Ctrl+C'}catch(_){b.textContent='Press Ctrl+C'}}
+  setTimeout(()=>b.textContent='Copy',1800)};
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+$('#prev').onclick=()=>show(cur-1);$('#next').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{if(!$('#modal').classList.contains('open'))return;
+  if(e.key==='Escape')close();if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+
+// controls
+const seg=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of $(id).children)x.classList.toggle('on',x===b);fn(b)});
+seg('#types',b=>{type=b.dataset.t;apply()});
+seg('#sort',b=>{sort=b.dataset.s;apply()});
+seg('#size',b=>{document.documentElement.style.setProperty('--col',b.dataset.c+'px')});
+function years(){
+  const n={};for(const d of D){const y=d[5].slice(0,4);if(y)n[y]=(n[y]||0)+1}
+  const nw=D.filter(d=>d[11]).length;
+  $('#years').innerHTML=(nw?`<button data-y="new">New this week<small>${nw.toLocaleString()}</small></button>`:'')+`<button class="on" data-y="">All years<small>${D.length.toLocaleString()}</small></button>`+
+    Object.keys(n).sort().reverse().map(y=>`<button data-y="${esc(y)}">${esc(y)}<small>${n[y].toLocaleString()}</small></button>`).join('');
+}
+seg('#years',b=>{fresh=b.dataset.y==='new';year=fresh?'':b.dataset.y;apply();scrollTo({top:0})});
+let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value.trim();apply()},200)});
+
+years();apply();
+}
+</script>
+</body>
+</html>

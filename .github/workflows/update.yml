@@ -1,0 +1,54 @@
+name: Update saved posts
+
+# Runs when a CSV is uploaded to inbox/, when anything in the site changes,
+# by hand from the Actions tab, and once a week so "New this week" stays accurate.
+on:
+  push:
+    branches: [main]
+    paths: ['inbox/**', 'scripts/**', 'data/**', '.github/workflows/**']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Merge new exports into the master spreadsheet
+        run: python scripts/merge.py
+
+      - name: Save the updated spreadsheet
+        run: |
+          git config user.name "saved-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data inbox
+          git diff --cached --quiet || git commit -m "Merge new saves into data/saved.csv"
+          git push
+
+      - name: Build the website
+        run: python scripts/build.py
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
