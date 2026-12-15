@@ -71,6 +71,8 @@ main{max-width:1800px;margin:auto;padding:14px 16px 80px}
 .link{display:flex;gap:6px}
 .link input{flex:1;background:#1f1f22;border:1px solid #2e2e33;border-radius:10px;padding:10px 12px;font-size:16px;color:var(--ink);cursor:text}
 .link button{background:var(--ink);color:#111;border:0;border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer;min-height:44px;min-width:84px}
+.link #mdl{background:var(--acc);color:#fff;min-width:118px}
+.dlhint{margin:-6px 0 0;font-size:12px;color:var(--mute)}
 .open{margin-top:auto;display:inline-flex;justify-content:center;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;padding:12px 16px;border-radius:12px}
 .nav{display:flex;gap:8px}.nav button{flex:1;background:#1f1f22;border:0;border-radius:10px;padding:10px;cursor:pointer;min-height:44px}
 .nav button:hover{background:#2a2a2e}
@@ -105,7 +107,8 @@ main{max-width:1800px;margin:auto;padding:14px 16px 80px}
     <div class="info">
       <div><h2 id="mn"></h2><div class="h" id="mh"></div></div>
       <div class="stats" id="ms"></div>
-      <div class="link"><input id="ml" readonly aria-label="Post link"><button id="mcopy">Copy</button></div>
+      <div class="link"><input id="ml" readonly aria-label="Post link"><button id="mcopy">Copy</button><button id="mdl" title="Copies the link and opens SnapInsta">Download ↓</button></div>
+      <p class="dlhint" id="mhint" hidden>Link copied. On SnapInsta, click <b>Paste</b>, then <b>Download</b>.</p>
       <div class="cap" id="mc"></div>
       <div class="nav"><button id="prev">← Previous</button><button id="next">Next →</button></div>
       <a class="open" id="mo" target="_blank" rel="noopener">Open on Instagram ↗</a>
@@ -191,7 +194,7 @@ function show(i){
   $('#mh').textContent='@'+d[2]+' · posted '+d[5]+' · '+d[6];
   $('#ms').innerHTML=[d[9]&&'♥ '+fmt(d[9])+' likes',d[8]&&'▶ '+fmt(d[8])+' views',d[7]&&d[7]+' sec',d[12],d[11]&&'New this week','#'+(i+1)+' in this view'].filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join('');
   $('#mc').textContent=d[4];
-  $('#mo').href=url(d);$('#ml').value=url(d);$('#mcopy').textContent='Copy';
+  $('#mo').href=url(d);$('#ml').value=url(d);$('#mcopy').textContent='Copy';$('#mhint').hidden=true;
   $('#modal').classList.add('open');document.body.style.overflow='hidden';
   const c=grid.children[i];if(c)c.scrollIntoView({block:'nearest'});
 }
@@ -205,6 +208,12 @@ $('#mcopy').onclick=async()=>{const b=$('#mcopy');
   try{await navigator.clipboard.writeText(ml.value);b.textContent='Copied ✓'}
   catch(e){ml.focus();ml.select();try{b.textContent=document.execCommand('copy')?'Copied ✓':'Press Ctrl+C'}catch(_){b.textContent='Press Ctrl+C'}}
   setTimeout(()=>b.textContent='Copy',1800)};
+// Download: copy the link, then open SnapInsta in a new tab (it can't take the link any other way)
+$('#mdl').onclick=()=>{
+  try{navigator.clipboard.writeText(ml.value).catch(()=>{})}catch(e){}
+  try{ml.focus();ml.select();document.execCommand('copy')}catch(e){}
+  window.open('https://snapinsta.to/en46','_blank','noopener');
+  $('#mhint').hidden=false};
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 $('#prev').onclick=()=>show(cur-1);$('#next').onclick=()=>show(cur+1);
 addEventListener('keydown',e=>{if(!$('#modal').classList.contains('open'))return;
