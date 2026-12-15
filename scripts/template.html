@@ -222,13 +222,17 @@ function years(){
   $('#years').innerHTML=(nw?`<button data-y="new">New this week<small>${nw.toLocaleString()}</small></button>`:'')+`<button class="on" data-y="">All years<small>${D.length.toLocaleString()}</small></button>`+
     Object.keys(n).sort().reverse().map(y=>`<button data-y="${esc(y)}">${esc(y)}<small>${n[y].toLocaleString()}</small></button>`).join('');
 }
+// categories only list (and count) the posts in the selected year / "New this week"
 function cats(){
-  const n={};for(const d of D)n[d[12]]=(n[d[12]]||0)+1;
+  const scope=D.filter(d=>(!fresh||d[11])&&(!year||d[5].startsWith(year)));
+  const n={};for(const d of scope)if(d[12])n[d[12]]=(n[d[12]]||0)+1;
+  if(cat&&!n[cat])cat='';
   const ks=Object.keys(n).filter(k=>k!=='Other').sort((a,b)=>n[b]-n[a]);if(n.Other)ks.push('Other');
-  $('#cats').innerHTML=`<button class="on" data-c="">All categories</button>`+ks.map(k=>`<button data-c="${esc(k)}">${esc(k)}<small>${n[k].toLocaleString()}</small></button>`).join('');
+  $('#cats').innerHTML=`<button class="${cat?'':'on'}" data-c="">All categories<small>${scope.length.toLocaleString()}</small></button>`+
+    ks.map(k=>`<button class="${k===cat?'on':''}" data-c="${esc(k)}">${esc(k)}<small>${n[k].toLocaleString()}</small></button>`).join('');
 }
 seg('#cats',b=>{cat=b.dataset.c;apply();scrollTo({top:0})});
-seg('#years',b=>{fresh=b.dataset.y==='new';year=fresh?'':b.dataset.y;apply();scrollTo({top:0})});
+seg('#years',b=>{fresh=b.dataset.y==='new';year=fresh?'':b.dataset.y;cats();apply();scrollTo({top:0})});
 let tm;$('#q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value.trim();apply()},200)});
 
 years();cats();apply();
