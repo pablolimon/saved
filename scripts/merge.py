@@ -29,7 +29,7 @@ def read_export(path):
     while i < len(body):
         r = body[i]
         # a caption that broke across two records: glue it back together
-        while len(r) < n and i + 1 < len(body):
+        while len(r) < n and i + 1 < len(body) and not any('instagram.com/' in x for x in r):
             nxt = body[i + 1]
             r = r[:-1] + [r[-1] + ' ' + nxt[0]] + nxt[1:]
             i += 1
